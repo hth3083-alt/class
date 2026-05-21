@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>칭찬스티커판</title>
+  <style>
+    :root {
+      --bg: #f7f4ee;
+      --paper: #fffdf8;
+      --ink: #273238;
+      --muted: #6f767a;
+      --line: #ded7cb;
+      --accent: #2d8a7f;
+      --accent-strong: #176d65;
+      --sun: #f6bc44;
+      --coral: #e96b5d;
+      --sky: #4a8fc8;
+      --leaf: #7aa85c;
+      --shadow: 0 18px 45px rgba(45, 47, 43, 0.12);
+      font-family: "Segoe UI", "Malgun Gothic", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(246, 188, 68, 0.22), transparent 25rem),
+        radial-gradient(circle at 88% 8%, rgba(74, 143, 200, 0.16), transparent 22rem),
+        linear-gradient(135deg, #f6f1e8 0%, #eef5f1 100%);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 24px 0 40px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 20px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+
+    .title-wrap {
+      display: grid;
+      gap: 10px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent-strong);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .badge-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 34% 34%, #fff7c7 0 17%, transparent 18%),
+        conic-gradient(from 16deg, var(--sun), var(--coral), var(--sky), var(--leaf), var(--sun));
+      box-shadow: 0 0 0 3px rgba(45, 138, 127, 0.12);
+    }
+
+    h1 {
+      margin: 0;
+      color: #1f3436;
+      font-size: clamp(32px, 7vw, 72px);
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+
+    .class-name {
+      width: min(560px, 100%);
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      background: rgba(255, 253, 248, 0.8);
+      font-weight: 800;
+      outline: none;
+    }
+
+    .class-name:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(45, 138, 127, 0.16);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .icon-btn,
+    .text-btn {
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      background: rgba(255, 253, 248, 0.84);
+      box-shadow: 0 8px 18px rgba(45, 47, 43, 0.08);
+    }
+
+    .icon-btn {
+      display: inline-grid;
+      width: 44px;
+      place-items: center;
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .text-btn {
+      padding: 0 14px;
+      font-weight: 800;
+    }
+
+    .primary {
+      border-color: var(--accent);
+      color: #ffffff;
+      background: var(--accent);
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel,
+    .board {
+      border: 1px solid rgba(222, 215, 203, 0.92);
+      border-radius: 8px;
+      background: rgba(255, 253, 248, 0.9);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .panel {
+      padding: 18px;
+      position: sticky;
+      top: 16px;
+    }
+
+    .score-card {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .metric {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    .metric strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .progress-ring {
+      display: grid;
+      place-items: center;
+      width: 176px;
+      height: 176px;
+      margin: 8px auto 20px;
+      border-radius: 50%;
+      background: conic-gradient(var(--accent) calc(var(--progress, 0) * 1%), #e9e1d6 0);
+      position: relative;
+    }
+
+    .progress-ring::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 30%, rgba(246, 188, 68, 0.26), transparent 34%),
+        var(--paper);
+    }
+
+    .progress-text {
+      position: relative;
+      display: grid;
+      gap: 4px;
+      place-items: center;
+      font-weight: 900;
+    }
+
+    .progress-text b {
+      font-size: 38px;
+      line-height: 1;
+    }
+
+    .progress-text span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .inline-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 44px;
+      gap: 8px;
+    }
+
+    .name-input,
+    .goal-input {
+      min-height: 42px;
+      width: 100%;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      outline: none;
+    }
+
+    .name-input:focus,
+    .goal-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(45, 138, 127, 0.14);
+    }
+
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .swatch {
+      height: 38px;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      background: var(--swatch);
+    }
+
+    .swatch[aria-pressed="true"] {
+      border-color: var(--ink);
+      box-shadow: inset 0 0 0 3px #ffffff;
+    }
+
+    .board {
+      overflow: hidden;
+    }
+
+    .board-head,
+    .student-row {
+      display: grid;
+      grid-template-columns: minmax(130px, 1.25fr) minmax(420px, 4fr) 86px;
+      align-items: center;
+    }
+
+    .board-head {
+      min-height: 54px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.62);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .board-head > div,
+    .student-row > div {
+      padding: 10px 12px;
+    }
+
+    .student-row {
+      min-height: 74px;
+      border-bottom: 1px solid rgba(222, 215, 203, 0.7);
+      background: rgba(255, 253, 248, 0.74);
+    }
+
+    .student-row:nth-child(odd) {
+      background: rgba(255, 255, 255, 0.62);
+    }
+
+    .student-row:last-child {
+      border-bottom: 0;
+    }
+
+    .student-name {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 0 10px;
+      color: var(--ink);
+      background: transparent;
+      font-size: 18px;
+      font-weight: 900;
+      outline: none;
+    }
+
+    .student-name:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .stickers {
+      display: grid;
+      grid-template-columns: repeat(var(--goal-count, 10), minmax(34px, 1fr));
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .sticker {
+      aspect-ratio: 1;
+      min-width: 34px;
+      border: 1px solid #d9d1c3;
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.3)),
+        #f0eadf;
+      display: grid;
+      place-items: center;
+      color: transparent;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sticker::before {
+      content: "";
+      width: 58%;
+      height: 58%;
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 56%, 79% 91%, 50% 70%, 21% 91%, 32% 56%, 2% 35%, 39% 35%);
+      background: rgba(45, 50, 56, 0.16);
+      transform: scale(0.75);
+      transition: 0.18s ease;
+    }
+
+    .sticker.filled {
+      border-color: color-mix(in srgb, var(--sticker-color), #000000 10%);
+      background:
+        radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.9), transparent 27%),
+        var(--sticker-color);
+      box-shadow: 0 6px 14px color-mix(in srgb, var(--sticker-color), transparent 66%);
+    }
+
+    .sticker.filled::before {
+      background: rgba(255, 255, 255, 0.96);
+      transform: scale(1);
+    }
+
+    .row-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .tiny-btn {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      background: #ffffff;
+      font-weight: 900;
+    }
+
+    .tiny-btn:hover,
+    .icon-btn:hover,
+    .text-btn:hover,
+    .sticker:hover {
+      transform: translateY(-1px);
+    }
+
+    .empty {
+      display: none;
+      padding: 46px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .board.is-empty .empty {
+      display: block;
+    }
+
+    .board.is-empty .board-head,
+    .board.is-empty .rows {
+      display: none;
+    }
+
+    @media (max-width: 900px) {
+      .topbar,
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        justify-content: flex-start;
+      }
+
+      .panel {
+        position: static;
+      }
+
+      .board {
+        overflow-x: auto;
+      }
+
+      .board-head,
+      .student-row {
+        min-width: 720px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        width: min(100% - 20px, 1180px);
+        padding-top: 16px;
+      }
+
+      .score-card {
+        grid-template-columns: 1fr;
+      }
+
+      .progress-ring {
+        width: 148px;
+        height: 148px;
+      }
+
+      .actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .text-btn,
+      .icon-btn {
+        width: 100%;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+
+      .app {
+        width: 100%;
+        padding: 0;
+      }
+
+      .actions,
+      .panel,
+      .row-actions {
+        display: none !important;
+      }
+
+      .topbar {
+        display: block;
+        margin-bottom: 14px;
+      }
+
+      .class-name {
+        border: 0;
+        padding-left: 0;
+        background: transparent;
+      }
+
+      .shell {
+        display: block;
+      }
+
+      .board {
+        box-shadow: none;
+        border-color: #9f9f9f;
+      }
+
+      .board-head,
+      .student-row {
+        grid-template-columns: 132px 1fr 0;
+        min-width: 0;
+        break-inside: avoid;
+      }
+
+      .board-head > div,
+      .student-row > div {
+        padding: 8px;
+      }
+
+      .student-name {
+        font-size: 14px;
+      }
+
+      .stickers {
+        gap: 5px;
+      }
+
+      .sticker {
+        min-width: 24px;
+        border-color: #777777;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="title-wrap">
+        <div class="eyebrow"><span class="badge-dot" aria-hidden="true"></span><span>CLASS REWARD BOARD</span></div>
+        <h1>칭찬스티커판</h1>
+        <input class="class-name" id="className" aria-label="반 이름" value="우리 반 칭찬스티커">
+      </div>
+      <div class="actions" aria-label="게시판 도구">
+        <button class="text-btn primary" id="addStudentTop" type="button">학생 추가</button>
+        <button class="text-btn" id="printBoard" type="button">인쇄</button>
+        <button class="text-btn" id="clearStickers" type="button">스티커 지우기</button>
+        <button class="icon-btn" id="resetBoard" type="button" title="처음으로" aria-label="처음으로">↺</button>
+      </div>
+    </header>
+
+    <section class="shell">
+      <aside class="panel" aria-label="게시판 설정">
+        <div class="score-card">
+          <div class="metric"><strong id="studentCount">0</strong><span>학생</span></div>
+          <div class="metric"><strong id="stickerCount">0</strong><span>스티커</span></div>
+        </div>
+        <div class="progress-ring" id="progressRing">
+          <div class="progress-text">
+            <b id="progressPercent">0%</b>
+            <span>달성률</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="studentName">이름</label>
+          <div class="inline-form">
+            <input class="name-input" id="studentName" type="text" autocomplete="off" placeholder="예: 민준">
+            <button class="icon-btn primary" id="addStudent" type="button" title="추가" aria-label="추가">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="goalCount">목표 칸</label>
+          <input class="goal-input" id="goalCount" type="number" min="3" max="30" value="10">
+        </div>
+        <div class="field">
+          <label>스티커 색</label>
+          <div class="palette" id="palette" aria-label="스티커 색">
+            <button class="swatch" type="button" style="--swatch:#f6bc44" data-color="#f6bc44" aria-label="노랑" aria-pressed="true"></button>
+            <button class="swatch" type="button" style="--swatch:#e96b5d" data-color="#e96b5d" aria-label="코랄" aria-pressed="false"></button>
+            <button class="swatch" type="button" style="--swatch:#4a8fc8" data-color="#4a8fc8" aria-label="파랑" aria-pressed="false"></button>
+            <button class="swatch" type="button" style="--swatch:#7aa85c" data-color="#7aa85c" aria-label="초록" aria-pressed="false"></button>
+          </div>
+        </div>
+      </aside>
+
+      <section class="board" id="board" aria-label="칭찬스티커판">
+        <div class="board-head" aria-hidden="true">
+          <div>이름</div>
+          <div>스티커</div>
+          <div></div>
+        </div>
+        <div class="rows" id="rows"></div>
+        <div class="empty">학생을 추가하면 게시판이 시작됩니다.</div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "compliment-sticker-board-v1";
+    const starterNames = ["민준", "서연", "도윤", "하은", "지호", "유나", "시우", "수아"];
+    const colors = ["#f6bc44", "#e96b5d", "#4a8fc8", "#7aa85c"];
+
+    const state = loadState();
+    const className = document.querySelector("#className");
+    const rows = document.querySelector("#rows");
+    const board = document.querySelector("#board");
+    const studentName = document.querySelector("#studentName");
+    const goalCount = document.querySelector("#goalCount");
+    const progressRing = document.querySelector("#progressRing");
+    const progressPercent = document.querySelector("#progressPercent");
+    const stickerCount = document.querySelector("#stickerCount");
+    const studentCount = document.querySelector("#studentCount");
+    const palette = document.querySelector("#palette");
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          return JSON.parse(saved);
+        } catch {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+      }
+
+      return {
+        className: "우리 반 칭찬스티커",
+        goal: 10,
+        color: colors[0],
+        students: starterNames.map((name, index) => ({
+          id: crypto.randomUUID(),
+          name,
+          stickers: Math.max(0, 3 - (index % 4))
+        }))
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function normalizeGoal(value) {
+      const parsed = Number.parseInt(value, 10);
+      if (Number.isNaN(parsed)) return 10;
+      return Math.min(30, Math.max(3, parsed));
+    }
+
+    let audioContext;
+
+    function playStickerSound() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      audioContext ||= new AudioContextClass();
+      if (audioContext.state === "suspended") {
+        audioContext.resume();
+      }
+
+      const now = audioContext.currentTime;
+      const gain = audioContext.createGain();
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+      gain.connect(audioContext.destination);
+
+      [659.25, 987.77].forEach((frequency, index) => {
+        const oscillator = audioContext.createOscillator();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(frequency, now + index * 0.055);
+        oscillator.connect(gain);
+        oscillator.start(now + index * 0.055);
+        oscillator.stop(now + 0.28 + index * 0.055);
+      });
+    }
+
+    function render() {
+      state.goal = normalizeGoal(state.goal);
+      className.value = state.className;
+      goalCount.value = state.goal;
+      document.documentElement.style.setProperty("--goal-count", state.goal);
+      document.documentElement.style.setProperty("--sticker-color", state.color);
+
+      rows.innerHTML = "";
+      board.classList.toggle("is-empty", state.students.length === 0);
+
+      state.students.forEach((student) => {
+        student.stickers = Math.min(state.goal, Math.max(0, student.stickers || 0));
+        rows.appendChild(createRow(student));
+      });
+
+      const max = state.students.length * state.goal;
+      const total = state.students.reduce((sum, student) => sum + student.stickers, 0);
+      const percent = max ? Math.round((total / max) * 100) : 0;
+      studentCount.textContent = state.students.length;
+      stickerCount.textContent = total;
+      progressPercent.textContent = `${percent}%`;
+      progressRing.style.setProperty("--progress", percent);
+
+      palette.querySelectorAll(".swatch").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.color === state.color));
+      });
+      saveState();
+    }
+
+    function createRow(student) {
+      const row = document.createElement("article");
+      row.className = "student-row";
+      row.dataset.id = student.id;
+
+      const nameCell = document.createElement("div");
+      const nameInput = document.createElement("input");
+      nameInput.className = "student-name";
+      nameInput.value = student.name;
+      nameInput.setAttribute("aria-label", "학생 이름");
+      nameInput.addEventListener("input", () => {
+        student.name = nameInput.value;
+        saveState();
+      });
+      nameCell.appendChild(nameInput);
+
+      const stickerCell = document.createElement("div");
+      const stickerGrid = document.createElement("div");
+      stickerGrid.className = "stickers";
+      stickerGrid.setAttribute("aria-label", `${student.name} 스티커`);
+
+      for (let index = 0; index < state.goal; index += 1) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `sticker${index < student.stickers ? " filled" : ""}`;
+        button.setAttribute("aria-label", `${index + 1}번 스티커`);
+        button.addEventListener("click", () => {
+          const nextCount = index < student.stickers ? index : index + 1;
+          if (nextCount > student.stickers) {
+            playStickerSound();
+          }
+          student.stickers = nextCount;
+          render();
+        });
+        stickerGrid.appendChild(button);
+      }
+      stickerCell.appendChild(stickerGrid);
+
+      const actionCell = document.createElement("div");
+      actionCell.className = "row-actions";
+      const minus = document.createElement("button");
+      minus.type = "button";
+      minus.className = "tiny-btn";
+      minus.textContent = "-";
+      minus.title = "스티커 빼기";
+      minus.setAttribute("aria-label", "스티커 빼기");
+      minus.addEventListener("click", () => {
+        student.stickers = Math.max(0, student.stickers - 1);
+        render();
+      });
+      const plus = document.createElement("button");
+      plus.type = "button";
+      plus.className = "tiny-btn";
+      plus.textContent = "+";
+      plus.title = "스티커 더하기";
+      plus.setAttribute("aria-label", "스티커 더하기");
+      plus.addEventListener("click", () => {
+        const nextCount = Math.min(state.goal, student.stickers + 1);
+        if (nextCount > student.stickers) {
+          playStickerSound();
+        }
+        student.stickers = nextCount;
+        render();
+      });
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "tiny-btn";
+      remove.textContent = "×";
+      remove.title = "삭제";
+      remove.setAttribute("aria-label", "삭제");
+      remove.addEventListener("click", () => {
+        state.students = state.students.filter((item) => item.id !== student.id);
+        render();
+      });
+      actionCell.append(minus, plus, remove);
+
+      row.append(nameCell, stickerCell, actionCell);
+      return row;
+    }
+
+    function addStudent(name) {
+      const trimmed = name.trim();
+      if (!trimmed) {
+        studentName.focus();
+        return;
+      }
+
+      state.students.push({
+        id: crypto.randomUUID(),
+        name: trimmed,
+        stickers: 0
+      });
+      studentName.value = "";
+      render();
+      studentName.focus();
+    }
+
+    function updateGoalCount() {
+      if (goalCount.value === "") return;
+      state.goal = normalizeGoal(goalCount.value);
+      state.students.forEach((student) => {
+        student.stickers = Math.min(student.stickers, state.goal);
+      });
+      render();
+    }
+
+    document.querySelector("#addStudent").addEventListener("click", () => addStudent(studentName.value));
+    document.querySelector("#addStudentTop").addEventListener("click", () => studentName.focus());
+    studentName.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") addStudent(studentName.value);
+    });
+    className.addEventListener("input", () => {
+      state.className = className.value;
+      saveState();
+    });
+    goalCount.addEventListener("input", updateGoalCount);
+    goalCount.addEventListener("change", updateGoalCount);
+    palette.addEventListener("click", (event) => {
+      const swatch = event.target.closest(".swatch");
+      if (!swatch) return;
+      state.color = swatch.dataset.color;
+      render();
+    });
+    document.querySelector("#printBoard").addEventListener("click", () => window.print());
+    document.querySelector("#clearStickers").addEventListener("click", () => {
+      state.students.forEach((student) => {
+        student.stickers = 0;
+      });
+      render();
+    });
+    document.querySelector("#resetBoard").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      const fresh = loadState();
+      Object.assign(state, fresh);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
