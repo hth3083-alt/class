@@ -428,6 +428,118 @@
       display: none;
     }
 
+    .celebration {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      place-items: center;
+      padding: 24px;
+      background: rgba(31, 52, 54, 0.72);
+      backdrop-filter: blur(8px);
+    }
+
+    .celebration.is-visible {
+      display: grid;
+    }
+
+    .celebration-card {
+      width: min(560px, 100%);
+      min-height: 360px;
+      display: grid;
+      place-items: center;
+      gap: 18px;
+      padding: 42px 28px;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 8px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 24% 22%, rgba(246, 188, 68, 0.34), transparent 10rem),
+        radial-gradient(circle at 82% 26%, rgba(74, 143, 200, 0.28), transparent 11rem),
+        var(--paper);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.34);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .celebration-card::before,
+    .celebration-card::after {
+      content: "";
+      position: absolute;
+      inset: 18px;
+      pointer-events: none;
+      background:
+        radial-gradient(circle, var(--sun) 0 4px, transparent 5px) 8% 18% / 86px 72px,
+        radial-gradient(circle, var(--coral) 0 4px, transparent 5px) 86% 28% / 74px 82px,
+        radial-gradient(circle, var(--sky) 0 4px, transparent 5px) 20% 82% / 92px 76px,
+        radial-gradient(circle, var(--leaf) 0 4px, transparent 5px) 76% 78% / 80px 84px;
+      animation: sparkle 1.8s ease-in-out infinite alternate;
+    }
+
+    .celebration-card::after {
+      animation-delay: 0.45s;
+      transform: rotate(10deg);
+    }
+
+    .celebration-mark {
+      width: 116px;
+      height: 116px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #ffffff;
+      background: conic-gradient(from 18deg, var(--sun), var(--coral), var(--sky), var(--leaf), var(--sun));
+      box-shadow: 0 14px 28px rgba(45, 47, 43, 0.16);
+      font-size: 58px;
+      font-weight: 900;
+    }
+
+    .celebration h2 {
+      margin: 0;
+      color: #1f3436;
+      font-size: clamp(36px, 8vw, 70px);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .celebration p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .celebration-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .celebration-close {
+      min-height: 44px;
+      padding: 0 18px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      color: #ffffff;
+      background: var(--accent);
+      font-weight: 900;
+    }
+
+    @keyframes sparkle {
+      from {
+        opacity: 0.55;
+        transform: translateY(0) scale(0.98);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(-8px) scale(1.02);
+      }
+    }
+
     @media (max-width: 900px) {
       .topbar,
       .shell {
@@ -490,7 +602,8 @@
 
       .actions,
       .panel,
-      .row-actions {
+      .row-actions,
+      .celebration {
         display: none !important;
       }
 
@@ -604,6 +717,17 @@
     </section>
   </main>
 
+  <section class="celebration" id="celebration" aria-hidden="true">
+    <div class="celebration-card" role="dialog" aria-modal="true" aria-labelledby="celebrationTitle">
+      <div class="celebration-mark" aria-hidden="true">★</div>
+      <h2 id="celebrationTitle">축하합니다!</h2>
+      <p>칭찬스티커 목표를 모두 달성했어요.</p>
+      <div class="celebration-actions">
+        <button class="celebration-close" id="celebrationClose" type="button">스티커 초기화하기</button>
+      </div>
+    </div>
+  </section>
+
   <script>
     const STORAGE_KEY = "compliment-sticker-board-v1";
     const starterNames = ["민준", "서연", "도윤", "하은", "지호", "유나", "시우", "수아"];
@@ -620,6 +744,9 @@
     const stickerCount = document.querySelector("#stickerCount");
     const studentCount = document.querySelector("#studentCount");
     const palette = document.querySelector("#palette");
+    const celebration = document.querySelector("#celebration");
+    const celebrationClose = document.querySelector("#celebrationClose");
+    let hasShownCelebration = false;
 
     function loadState() {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -703,11 +830,43 @@
       stickerCount.textContent = total;
       progressPercent.textContent = `${percent}%`;
       progressRing.style.setProperty("--progress", percent);
+      handleCelebration(percent);
 
       palette.querySelectorAll(".swatch").forEach((button) => {
         button.setAttribute("aria-pressed", String(button.dataset.color === state.color));
       });
       saveState();
+    }
+
+    function handleCelebration(percent) {
+      if (percent < 100) {
+        hasShownCelebration = false;
+        return;
+      }
+
+      if (percent === 100 && !hasShownCelebration) {
+        hasShownCelebration = true;
+        celebration.classList.add("is-visible");
+        celebration.setAttribute("aria-hidden", "false");
+        celebrationClose.focus();
+      }
+    }
+
+    function hideCelebration() {
+      celebration.classList.remove("is-visible");
+      celebration.setAttribute("aria-hidden", "true");
+    }
+
+    function resetStickers() {
+      state.students.forEach((student) => {
+        student.stickers = 0;
+      });
+      render();
+    }
+
+    function resetAfterCelebration() {
+      hideCelebration();
+      resetStickers();
     }
 
     function createRow(student) {
@@ -834,11 +993,17 @@
       render();
     });
     document.querySelector("#printBoard").addEventListener("click", () => window.print());
+    celebrationClose.addEventListener("click", resetAfterCelebration);
+    celebration.addEventListener("click", (event) => {
+      if (event.target === celebration) resetAfterCelebration();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && celebration.classList.contains("is-visible")) {
+        resetAfterCelebration();
+      }
+    });
     document.querySelector("#clearStickers").addEventListener("click", () => {
-      state.students.forEach((student) => {
-        student.stickers = 0;
-      });
-      render();
+      resetStickers();
     });
     document.querySelector("#resetBoard").addEventListener("click", () => {
       localStorage.removeItem(STORAGE_KEY);
